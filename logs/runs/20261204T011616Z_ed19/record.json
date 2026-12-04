@@ -95,7 +95,7 @@
  "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T011616Z_ed19",
  "status": "no_targets",
  "failure_reason": "[ml] no targets: object 0.324 m from the base, outside 0.08..0.31 m",
- "updated_utc": "2026-12-04T01:23:14+00:00",
+ "updated_utc": "2026-12-04T08:34:47+00:00",
  "script": {
   "returncode": 1,
   "seconds": 30.61,

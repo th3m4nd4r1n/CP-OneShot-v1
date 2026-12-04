@@ -8,7 +8,7 @@
 - **Execution reached every waypoint:** 1/8 (12%)
 - **Grasp success (marked by a person):** 0/1 (0%)
 - **Mean execution error (mm):** 14.88
-- **Status counts:** {'no_targets': 9, 'execute_incomplete': 5, 'started': 2, 'stale_plan': 2, 'planned': 3, 'grasp_failed': 1}
+- **Status counts:** {'no_targets': 9, 'execute_incomplete': 5, 'started': 2, 'stale_plan': 3, 'planned': 3}
 
 | run_id | started_utc | script | prompt | parsed_object | parsed_action | part | avoid | detected | det_score | ml_accepted | ml_confidence | width_mm | tip_base_m | jaw_axis | open_mm | close_mm | drift_px | ik_ok | plan_err_mm | min_clear_mm | exec_reached | exec_mean_err_mm | exec_max_err_mm | status | grasp_outcome | failure_reason |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -28,7 +28,7 @@
 | 20261204T003319Z_acf4 | 2026-12-04T00:33:19+00:00 | ml_semantic_grasp.py | Pick up the red cube. | red cube | pick |  |  | red cube | 0.77 | False | 0.0 | 42.5 | [0.063, -0.297, 0.007] | [0.98, 0.21, 0.00] | 67.5 | 7.5 |  | True | 7.88 | 14.4 | 0/1 | 17.3 | 17.3 | execute_incomplete |  | grasp: blocked |
 | 20261204T003551Z_06c1 | 2026-12-04T00:35:51+00:00 | ml_semantic_grasp.py | Pick up the object that is on the left of the marker. | the object on the left of the marker | pick |  |  |  |  | False | 0.0 |  |  |  |  |  |  |  |  |  |  |  |  | no_targets |  | [ml] no targets: no grasp: No target object detected |
 | 20261204T003601Z_c10d | 2026-12-04T00:36:01+00:00 | ml_semantic_grasp.py | Pick up the object that is on the left of the marker. | the object on the left of the marker | pick |  |  |  |  | False | 0.0 |  |  |  |  |  |  | True | 7.88 | 14.4 | 0/1 | 13.9 | 13.9 | stale_plan |  | planned or executed an earlier run's targets; this run wrote none |
-| 20261204T003746Z_0b08 | 2026-12-04T00:37:46+00:00 | ml_semantic_grasp.py | Pick up the object that is on the right of the marker. | the object on the right of the marker | pick |  |  |  |  | False | 0.0 |  |  |  |  |  |  | True | 7.88 | 14.4 | 0/1 | 44.4 | 44.4 | grasp_failed | failed |  |
+| 20261204T003746Z_0b08 | 2026-12-04T00:37:46+00:00 | ml_semantic_grasp.py | Pick up the object that is on the right of the marker. | the object on the right of the marker | pick |  |  |  |  | False | 0.0 |  |  |  |  |  |  | True | 7.88 | 14.4 | 0/1 | 44.4 | 44.4 | stale_plan | failed | planned or executed an earlier run's targets; this run wrote none |
 | 20261204T003934Z_8424 | 2026-12-04T00:39:34+00:00 | ml_semantic_grasp.py | Pick up the red cube. | red cube | pick |  |  | red cube | 0.73 | False | 0.768 | 49.9 | [-0.111, -0.277, 0.004] | [0.93, -0.37, 0.00] | 74.9 | 14.9 |  | True | 7.74 | 14.2 |  |  |  | planned |  |  |
 | 20261204T003952Z_f87c | 2026-12-04T00:39:52+00:00 | ml_semantic_grasp.py | Pick up the red cube. | red cube | pick |  |  | red cube | 0.73 | False | 0.76 | 49.8 | [-0.111, -0.277, 0.004] | [0.93, -0.37, 0.00] | 74.8 | 14.8 |  | True | 7.74 | 14.2 | 0/1 | 16.5 | 16.5 | execute_incomplete |  | grasp: blocked |
 | 20261204T011334Z_d349 | 2026-12-04T01:13:34+00:00 | ml_semantic_grasp.py | Pick up the red cube on the left of the marker. |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | started |  |  |

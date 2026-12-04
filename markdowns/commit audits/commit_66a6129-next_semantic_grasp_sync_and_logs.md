@@ -5,12 +5,12 @@
 - **Audit date:** 2026-12-04
 - **Staged scope:** 173 files, +18254 / −11. 33 are code or docs files; 140 are under `logs/runs/`.
 
-## Overall verdict: BLOCKED (first pass)
+## Overall verdict: COMMIT OK (second pass; first pass was BLOCKED)
 
-The code, the tests, the sync and the secret hygiene all pass. The **data results** in
-`markdowns/session_2026-12-04_semantic_grasp.md` misreport the executed runs, and one open
-issue is out of date. Mannat asked for these results directly, so they must be corrected
-before the commit. See "Required fixes".
+The first pass was BLOCKED because the session summary misreported the executed runs (see
+"Required fixes", kept below for the record). The second pass confirms the fixes, and all
+required objectives now pass. The only items still open need the physical arm or a browser,
+and they are recorded under "Verification limits".
 
 ## Objectives
 
@@ -18,7 +18,7 @@ before the commit. See "Required fixes".
 |---|---|---|---|---|
 | 1 | Logs folder, written after every run whether it succeeds or fails (prompt 1) | `logs/` exists. Every run has `record.json` and an entry in `index.json`. Failed runs are logged too. | `logs/index.json` has 22 runs: 9 `no_targets`, 5 `execute_incomplete`, 3 `planned`, 2 `started`, 2 `stale_plan`, 1 `grasp_failed`. Failed runs are present (argument errors, parse failures, nothing detected). `run_logger.py` swallows its own errors (`test_logging_errors_never_raise`). | PASS |
 | 2 | Each entry marks pass or fail, accuracy, the prompt, the prompt breakdown, positioning and other run facts (prompt 1) | Index fields cover status, the reason, the verdict, the prompt, the parse, detection, the grasp pose and the plan and execution errors. | The index keys are `status, failure_reason, grasp_outcome, prompt, parse, ml_decision, detection, object, grasp, drift_guard, plan, execution, accuracy, timings, calibration, files`. `logs/README.md` documents them. | PASS |
-| 3 | A report (prompt 1) | `summarize.py` produces `summary.md` and `summary.csv`. | `logs/summary.md` gives headline figures that match the `index.json` status counts: 22 runs, targets 8/22, executed 8/22, all waypoints 1/8, success 0/1, mean execution error 14.88 mm. `test_summary_script` passes. | PASS |
+| 3 | A report (prompt 1) | `summarize.py` produces `summary.md` and `summary.csv`. | `logs/summary.md` gives headline figures that match the `index.json` status counts: 22 runs, targets 8/22, executed 8/22, all waypoints 1/8, success 0/1, mean execution error 14.88 mm. After the reindex, the status counts are no_targets 9, execute_incomplete 5, stale_plan 3, planned 3 and started 2, and they agree between `summary.md` and `index.json`. `test_summary_script` passes. | PASS |
 | 4a | A boot id in `/api/status` (prompt 2) | The server returns `boot_id`. | `server.py:1221` returns `"boot_id": BOOT_ID`. The file compiles. | PASS (static) |
 | 4b | The page reloads when the boot id changes, but never during an Execute (prompt 2) | The client compares ids and checks for an Execute. | `index.html:190-192` reloads only when `!executing && !s.busy`. The stored id is kept, so a reload deferred by an Execute happens at the next poll. Not run in a browser. | UNVERIFIED (browser) |
 | 4c | `restart_ui.sh` refuses while an Execute is running (prompt 2) | A busy check, with `--force` and `--ml` flags. | `/api/status.busy` is checked through curl, and the script exits 1 unless `--force` is given. `--ml` restarts the ML worker. `bash -n` passes. Not exercised against a busy server. | PASS (static) |
@@ -29,9 +29,9 @@ before the commit. See "Required fixes".
 | 6 | The live `~/langgrasp_ui` files and the calibration are synced into `integrations/langgrasp_ui/` (prompt 4) | Byte-compare the live files with the repo copies. | Identical: `server.py`, `ik.py`, `ros_bridge.py`, `run_logger.py`, `static/index.html`, `scripts/ml_semantic_grasp.py`, `scripts/pick_cube.py`, `scripts/ml_bridge/infer.py`. The drift guard matches its live location `~/lg_inv/camera_drift_guard.py`. `~/.ros/so_arm_handeye.json` matches `calibration/so_arm_handeye.json`. `restart_ui.sh` has no live copy in `~/langgrasp_ui`. | PASS |
 | 7 | The drift guard is kept in `ml_semantic_grasp.py`, and the server refuses saves that strip it | The repo copy and the live copy both reference the guard, and `server.py` has the refusal. | 3 `drift` references in each copy (they are identical). `server.py:1313-1318` refuses the save. | PASS |
 | 8 | No secrets or junk committed (prompt 4) | No `.env`, no `AIza…` keys, no `depth.npy`, no `__pycache__` or `.pyc` in the staged set. | The staged file list and diff grep found none of them. `.gitignore` adds `logs/runs/*/depth.npy` and `*.egg-info/`. | PASS |
-| 9 | Tests pass | The full suite passes in WSL. | Rerun independently: **38 passed in 6.60 s**. `py_compile` is OK for `server.py`, `run_logger.py`, `summarize.py` and `reindex.py`. | PASS |
-| 10 | The session summary's data results are accurate (prompt 4) | The numbers in `markdowns/session_2026-12-04_semantic_grasp.md` match `logs/index.json` and the run records. | Matched: 22 runs; 8 targets written; 9 runs without targets (3 argument errors, 3 not understood, 2 nothing detected, 1 out of reach); 3 planned; 2 started; mean error 14.9 mm. **Mismatched**: see "Required fixes". | **FAIL** |
-| 11 | The session summary is written (prompt 4) | The markdown exists and covers the results, the root causes, the integration and the open issues. | The file is present (91 lines) and covers all four. Open issue 6 is out of date (see the fixes). | FAIL (via #10) |
+| 9 | Tests pass | The full suite passes in WSL. | Rerun independently: **38 passed** on the first pass (6.60 s) and on the second pass (6.72 s). `py_compile` is OK for `server.py`, `run_logger.py`, `summarize.py` and `reindex.py`. | PASS |
+| 10 | The session summary's data results are accurate (prompt 4) | The numbers in `markdowns/session_2026-12-04_semantic_grasp.md` match `logs/index.json` and the run records. | First pass: FAIL (see "Required fixes"). Second pass: they match. 22 runs; 8 targets written; 9 runs without targets (3 argument errors, 3 not understood, 2 nothing detected, 1 out of reach); 3 stale; 3 planned; 2 started; 5 runs executed with their own targets, 3 of which reached the grasp pose and 2 were blocked on the descent (16.5 and 17.3 mm). Mean execution error of the own-target runs recomputed from the index: (8.4+9.53+17.3+16.5+5.03)/5 = 11.35 mm, reported as 11.4 mm. The `summarize.py` figure is 14.9 mm. The marked run is noted as a replay. | PASS |
+| 11 | The session summary is written (prompt 4) | The markdown exists and covers the results, the root causes, the integration and the open issues. | It covers all four. Open issue 3 now says three stale runs, and open issue 6 is marked resolved. Non-blocking wording note: open issue 1 says "in every cube attempt the descent stopped". In fact 2 of the 4 own-target cube runs (`e43d` and `2916`) reached the grasp pose and stopped at the lift. The results table is correct. | PASS |
 | 12 | Commit and push (prompt 4) | — | Out of scope for the audit. The master agent does this after the fixes. | n/a |
 
 ## Required fixes (blocking)
@@ -57,6 +57,16 @@ Recommended, but not blocking if it is recorded as an open issue: in
 `grasp_outcome`. Then run `logs/reindex.py` and `logs/summarize.py` so that `index.json` and
 `summary.md` show 3 `stale_plan` runs. If this is not changed, add a note to `logs/summary.md`
 or the session summary saying that `0b08` was a replay.
+
+### Second-pass resolution
+
+- **Fixes 1–6:** all six are present in the staged session summary. Checked line by line against `index.json`.
+- **Recommended logger change:** done. `_status()` now checks `stale_plan` before the mark. The ✗ verdict on `0b08` is kept in `grasp_outcome`, so "0 of 1 marked" still holds. The repo and live `run_logger.py` are byte-identical.
+- **Re-checked after the reindex:**
+  - `index.json` and `summary.md` both show 3 `stale_plan` runs;
+  - `server.py` still matches the live copy;
+  - no files have unstaged changes;
+  - the secret and junk scan is still clean.
 
 ## Delegation decision
 
@@ -86,4 +96,4 @@ it compiles. The final audit was done by this separate subagent.
 - No physical grasp success has been observed or logged. Arm behaviour (the retries and the jaw alternatives on hardware) is unverified.
 - Browser behaviour is unverified: the auto-reload on a boot id change, the reload deferred during an Execute, the "nothing detected" banner and the save guard's error message. A server restart by another thread is pending.
 - The `restart_ui.sh` busy guard was checked only statically (`bash -n` and reading the script), not against a busy server. No motion endpoints were called during the audit.
-- `summarize.py` was not rerun (to avoid rewriting the staged files). `summary.md` was compared with `index.json` instead, and they agree.
+- The auditor did not rerun `summarize.py` (to avoid rewriting the staged files); the implementer reran it after the reindex. `summary.md` was compared with `index.json` instead, and they agree.

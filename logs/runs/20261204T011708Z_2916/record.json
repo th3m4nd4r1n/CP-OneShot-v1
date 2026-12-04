@@ -95,7 +95,7 @@
  "_dir": "/mnt/e/code/Github/CP-OneShot-v1/logs/runs/20261204T011708Z_2916",
  "status": "execute_incomplete",
  "failure_reason": "lift: not reached",
- "updated_utc": "2026-12-04T01:23:14+00:00",
+ "updated_utc": "2026-12-04T08:34:47+00:00",
  "script": {
   "returncode": 0,
   "seconds": 30.62,

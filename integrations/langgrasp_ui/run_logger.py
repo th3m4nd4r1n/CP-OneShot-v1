@@ -165,11 +165,12 @@ def summarize(rec):
 def _status(rec):
     """Furthest stage reached, and the reason a run stopped there."""
     script, plan, exe, mark = rec.get("script"), rec.get("plan"), rec.get("execute"), rec.get("mark")
+    if script and not (script.get("returncode") == 0 and script.get("valid")) and (exe or plan):
+        # this run wrote no targets, so a plan or execution came from an earlier run;
+        # a ✓/✗ mark on such a replay does not describe this run's own grasp
+        return "stale_plan", "planned or executed an earlier run's targets; this run wrote none"
     if mark:
         return f"grasp_{mark['outcome']}", mark.get("note") or rec.get("failure_reason")
-    if script and not (script.get("returncode") == 0 and script.get("valid")) and (exe or plan):
-        # this run wrote no targets, so a plan or execution came from an earlier run
-        return "stale_plan", "planned or executed an earlier run's targets; this run wrote none"
     if exe:
         if exe.get("error"):
             return "execute_error", exe["error"]

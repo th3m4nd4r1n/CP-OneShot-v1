@@ -1609,8 +1609,8 @@
    "run_id": "20261204T003746Z_0b08",
    "started_utc": "2026-12-04T00:37:46+00:00",
    "script": "ml_semantic_grasp.py",
-   "status": "grasp_failed",
-   "failure_reason": null,
+   "status": "stale_plan",
+   "failure_reason": "planned or executed an earlier run's targets; this run wrote none",
    "grasp_outcome": "failed",
    "grasp_note": null,
    "prompt": "Pick up the object that is on the right of the marker.",
@@ -2300,5 +2300,5 @@
    }
   }
  ],
- "updated_utc": "2026-12-04T01:23:14+00:00"
+ "updated_utc": "2026-12-04T08:34:47+00:00"
 }

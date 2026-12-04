@@ -21,14 +21,14 @@ logs. That includes the first successful pick and place, which was run with
 |  ↳ instruction not understood (parse failed, unsupported action from a noisy voice clip) | 3 |
 |  ↳ nothing detected | 2 |
 |  ↳ object out of reach (0.324 m > 0.31 m) | 1 |
-| Nothing detected or matched, but an earlier plan was executed (`stale_plan`) | 2 |
+| Nothing detected or matched, but an earlier run's plan was executed (`stale_plan`) | 3 |
 | Planned but not executed | 3 |
 | Started, no result (server restarted mid-run) | 2 |
-| Executed with the run's own targets | 6 |
-|  ↳ reached the grasp pose | 3 of 6 |
-|  ↳ blocked on the descent to the cube (3 retries each) | 3 of 6 |
-|  ↳ finished the lift | 0 of 6 |
-| Grasp success marked in the UI | 0 of 1 marked |
+| Executed with the run's own targets | 5 |
+|  ↳ reached the grasp pose | 3 of 5 |
+|  ↳ blocked on the descent to the cube (3 retries each) | 2 of 5 |
+|  ↳ finished the lift | 0 of 5 |
+| Grasp success marked in the UI | 0 of 1 marked (the one marked run was a stale-plan replay) |
 
 The figures below come from runs that executed. The "ML gate accepted" rate is
 0/22 for one reason: the pipeline has no calibrated score threshold yet. The bridge
@@ -36,9 +36,10 @@ uses the best-ranked grasp and notes that it did so.
 
 | Measure | Value |
 |---|---|
-| Mean execution error (all executed runs) | 14.9 mm |
+| Mean execution error, runs with their own targets (5) | 11.4 mm |
+| Mean execution error, all executed runs incl. 3 stale replays (`summarize.py`) | 14.9 mm |
 | Runs that stopped at close or lift (grasp pose reached) | 5.0, 8.4, 9.5 mm mean error |
-| Runs blocked on the cube descent | 13.9–17.3 mm, stopped ~19 mm above the target |
+| Runs blocked on the cube descent | 16.5 and 17.3 mm, stopped ~19 mm above the target |
 | Hand-eye calibration (41 poses, held-out marker error) | 4.8 mm median |
 | Pipeline time per pick (warm worker) | about 10 s for detection, segmentation and scoring; plus 2–7 s for the Gemini parse |
 
@@ -81,11 +82,11 @@ These came from the calibration and grasp work in the server, ahead of the ML wo
 
 ## Open issues
 
-1. **Cube descent blocked.** In every cube attempt the descent stopped about 19 mm above the target, with the same jaw angle each time. The likely cause is a finger landing on the cube or the table edge, rather than an over-strict block check. Retries can now use a different jaw rotation, and the grasp thread is raising the number of tries to 5. Neither is verified on the arm yet.
+1. **Cube descent blocked.** In 2 of the 4 cube runs that used their own targets, the descent stopped about 19 mm above the target, with the same jaw angle on every retry. The likely cause is a finger landing on the cube or the table edge, rather than an over-strict block check. Retries can now use a different jaw rotation, and the grasp thread is raising the number of tries to 5. Neither is verified on the arm yet.
 2. **Lift never completes.** The lift was not reached in any executed run.
-3. **Stale plan (server).** A failed run cleared the targets but not the previous plan, so Execute could replay an earlier run. Two logged runs did this. The fix is to clear the plan at the start of every run, and it is with the grasp thread.
+3. **Stale plan (server).** A failed run cleared the targets but not the previous plan, so Execute could replay an earlier run. Three logged runs did this (`stale_plan` in the index). The fix is to clear the plan at the start of every run, and it is with the grasp thread.
 4. **Non-ML scripts break on `--instruction`.** The server passes `--instruction` to every script, so `close_lift.py` and similar scripts fail. The server should pass it only to `ml_*` scripts.
 5. **Homing refused from low poses.** When the gripper rests within a few mm of the table, homing refuses with "path to rest hits table". For now, jog up first.
-6. **Drift guard missing from the live script.** The repo copy of `ml_semantic_grasp.py` has the camera drift guard; the live copy in `~/langgrasp_ui/scripts/` no longer does. It needs restoring, or a decision to keep it off.
+6. **Drift guard stripped by a stale browser tab (resolved).** A page without the save fix posted an old copy of `ml_semantic_grasp.py` at 01:14 and removed the camera drift guard. The guarded script is reinstalled, and `/api/save_script` now refuses any save of that file that drops the guard.
 7. **ML score threshold not calibrated.** The decision gate needs labelled outcomes, which come from the ✓ and ✗ buttons in the UI.
 8. **Few runs marked.** Only 1 of 22 runs has a grasp verdict. Marking each run makes the success rate measurable.
